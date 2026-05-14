@@ -1,0 +1,180 @@
+<div class="taskflow-page">
+  <div class="page-header">
+    <h1>TaskFlow</h1>
+    <p>Gestión de proyectos y tareas</p>
+  </div>
+
+  <div class="grid-two">
+    <mat-card class="glass-card">
+      <div class="card-header">
+        <h2>Nuevo proyecto</h2>
+        <p>Crea proyectos para organizar tu flujo de trabajo</p>
+      </div>
+
+      <form [formGroup]="projectForm" class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Nombre del proyecto</mat-label>
+          <input matInput formControlName="nombre" placeholder="Ingrese nombre del proyecto">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Descripción</mat-label>
+          <input matInput formControlName="descripcion" placeholder="Ingrese descripción">
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" type="button" (click)="saveProject()">
+            Guardar proyecto
+          </button>
+        </div>
+      </form>
+    </mat-card>
+
+    <mat-card class="glass-card">
+      <div class="card-header">
+        <h2>Nueva tarea</h2>
+        <p>Asocia una tarea a un proyecto existente</p>
+      </div>
+
+      <form [formGroup]="taskForm" class="form-grid">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Título</mat-label>
+          <input matInput formControlName="titulo" placeholder="Ingrese título de la tarea">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Descripción</mat-label>
+          <input matInput formControlName="descripcion" placeholder="Ingrese descripción">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Estado</mat-label>
+          <mat-select formControlName="estado">
+            <mat-option value="pendiente">Pendiente</mat-option>
+            <mat-option value="en_progreso">En progreso</mat-option>
+            <mat-option value="completada">Completada</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Proyecto</mat-label>
+          <mat-select formControlName="project_id">
+            <mat-option *ngFor="let project of projects" [value]="project.id">
+              {{ project.nombre }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" type="button" (click)="saveTask()">
+            Guardar tarea
+          </button>
+        </div>
+      </form>
+    </mat-card>
+  </div>
+
+  <mat-card class="glass-card">
+    <div class="card-header">
+      <h2>Proyectos</h2>
+      <p>Listado general de proyectos registrados</p>
+    </div>
+
+    <div class="empty-state" *ngIf="projects.length === 0">
+      No hay proyectos registrados todavía
+    </div>
+
+    <div class="table-wrapper" *ngIf="projects.length > 0">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let project of projects">
+            <td>{{ project.id }}</td>
+            <td>{{ project.nombre }}</td>
+            <td>{{ project.descripcion }}</td>
+            <td>
+              <button mat-button color="warn" (click)="deleteProject(project.id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </mat-card>
+
+  <mat-card class="glass-card">
+    <div class="card-header task-header">
+      <div>
+        <h2>Tareas</h2>
+        <p>Visualiza, filtra y actualiza el estado de las tareas</p>
+      </div>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filtrar por estado</mat-label>
+        <mat-select [value]="selectedStatus" (selectionChange)="onFilterChange($event.value)">
+          <mat-option value="todos">Todos</mat-option>
+          <mat-option value="pendiente">Pendiente</mat-option>
+          <mat-option value="en_progreso">En progreso</mat-option>
+          <mat-option value="completada">Completada</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="empty-state" *ngIf="tasks.length === 0">
+      No hay tareas registradas
+    </div>
+
+    <div class="table-wrapper" *ngIf="tasks.length > 0">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Título</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Proyecto</th>
+            <th>Cambiar estado</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let task of tasks">
+            <td>{{ task.id }}</td>
+            <td>{{ task.titulo }}</td>
+            <td>{{ task.descripcion }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="task.estado">
+                {{ task.estado }}
+              </span>
+            </td>
+            <td>{{ task.project?.nombre }}</td>
+            <td>
+              <mat-form-field appearance="outline" class="mini-select">
+                <mat-select
+                  [value]="task.estado"
+                  (selectionChange)="changeTaskStatus(task.id, $event.value)">
+                  <mat-option *ngFor="let status of statusOptions" [value]="status.value">
+                    {{ status.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </td>
+            <td>
+              <button mat-button color="warn" (click)="deleteTask(task.id)">
+                Eliminar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </mat-card>
+</div>
